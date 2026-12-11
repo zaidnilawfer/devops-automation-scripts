@@ -1,0 +1,3 @@
+Filesystem     Type  1024-blocks     Used Available Capacity Mounted on
+/dev/sda1      ext4    41152736 39000000   2152736      95% /
+/dev/sdb1      xfs     10000000  8500000   1500000      85% /data
