@@ -5,7 +5,7 @@ Planned work, roughly in order. Each item ships with tests and docs.
 ## Monitoring
 - [x] HTTP health check with retries and URL file input
 - [x] Disk usage alert with warning/critical thresholds
-- [ ] SSL certificate expiry checker (days-left threshold, multiple hosts)
+- [x] SSL certificate expiry checker (days-left threshold, multiple hosts)
 - [ ] System resource snapshot (CPU, memory, load, top processes) as JSON
 - [ ] Slack/webhook notifier helper used by all monitoring scripts
 
