@@ -15,6 +15,7 @@ is linted with ShellCheck, covered by tests and safe to run from cron or CI.
 | Monitoring | [`http-health-check.sh`](scripts/monitoring/http-health-check.sh) | Check HTTP endpoints with retries, timeouts and an expected status |
 | Monitoring | [`disk-usage-alert.sh`](scripts/monitoring/disk-usage-alert.sh) | Warning and critical alerts for filesystem usage |
 | Monitoring | [`ssl-cert-expiry.sh`](scripts/monitoring/ssl-cert-expiry.sh) | Days left on TLS certificates, with warning/critical windows and expired detection |
+| Monitoring | [`system-snapshot.sh`](scripts/monitoring/system-snapshot.sh) | JSON snapshot of load, CPU, memory, swap and top processes |
 
 More are on the way. See the [roadmap](ROADMAP.md).
 
@@ -40,6 +41,10 @@ All scripts follow the same rules:
 # Alert when disks pass 75% (warning) or 90% (critical)
 ./scripts/monitoring/disk-usage-alert.sh -w 75 -c 90
 
+# JSON snapshot of the host, e.g. for incident notes or a cron history
+./scripts/monitoring/system-snapshot.sh -n 10 -p
+./scripts/monitoring/system-snapshot.sh | jq '.memory.used_percent'
+
 # Warn 30 days before certificates expire, critical at 7
 ./scripts/monitoring/ssl-cert-expiry.sh -w 30 -c 7 example.com api.example.com:8443
 ```
@@ -58,7 +63,7 @@ make test   # bats
 make check  # both
 ```
 
-Requires `bash` 4+, `shellcheck` and `bats`.
+Requires `bash` 4+, `shellcheck`, `bats` and `jq`.
 
 ## License
 
