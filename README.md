@@ -55,6 +55,26 @@ Example cron entry:
 */5 * * * * /opt/devops-automation-scripts/scripts/monitoring/http-health-check.sh -f /etc/healthcheck/urls.txt >> /var/log/healthcheck.log 2>&1
 ```
 
+## Notifications
+
+The health, disk and TLS checks can post alerts to Slack, Discord or any
+webhook that accepts JSON. Set two environment variables, for example in
+the crontab:
+
+```bash
+NOTIFY_WEBHOOK_URL=https://hooks.slack.com/services/T000/B000/XXXX
+NOTIFY_FORMAT=slack        # slack (default) | discord | json
+```
+
+- Exit code 1 sends a **warning** and 2 a **critical**. A healthy run sends nothing.
+- Each script sends one message listing all its problems, not one per host or mount.
+- If the webhook is down, the script logs a warning and still exits with the
+  check's real result, so cron and CI behave the same either way.
+- Leave `NOTIFY_WEBHOOK_URL` unset to disable notifications.
+
+The helpers live in [`lib/notify.sh`](lib/notify.sh), so new scripts can
+call `notify_exit_status "$status" "title" "${problems[@]}"`.
+
 ## Development
 
 ```bash
