@@ -17,6 +17,8 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../lib/common.sh
 source "${SCRIPT_DIR}/../../lib/common.sh"
+# shellcheck source=../../lib/notify.sh
+source "${SCRIPT_DIR}/../../lib/notify.sh"
 
 WARN_DAYS=30
 CRIT_DAYS=7
@@ -86,6 +88,7 @@ main() {
   parse_args "$@"
 
   local target host port not_after days worst=0
+  local -a problems=()
   for target in "${HOSTS[@]}"; do
     host="${target%%:*}"
     port="443"
@@ -93,29 +96,35 @@ main() {
 
     if ! not_after="$(fetch_not_after "$host" "$port")" || [[ -z "$not_after" ]]; then
       log_error "ERROR    ${host}:${port} - could not retrieve certificate"
+      problems+=("ERROR ${host}:${port} - could not retrieve certificate")
       worst=2
       continue
     fi
     if ! days="$(days_until "$not_after")"; then
       log_error "ERROR    ${host}:${port} - unparseable expiry date: ${not_after}"
+      problems+=("ERROR ${host}:${port} - unparseable expiry date")
       worst=2
       continue
     fi
 
     if (( days < 0 )); then
       log_error "EXPIRED  ${host}:${port} - expired $(( -days )) day(s) ago (${not_after})"
+      problems+=("EXPIRED ${host}:${port} - expired $(( -days )) day(s) ago")
       worst=2
     elif (( days <= CRIT_DAYS )); then
       log_error "CRITICAL ${host}:${port} - expires in ${days} day(s) (${not_after})"
+      problems+=("CRITICAL ${host}:${port} - expires in ${days} day(s)")
       worst=2
     elif (( days <= WARN_DAYS )); then
       log_warn "WARNING  ${host}:${port} - expires in ${days} day(s) (${not_after})"
+      problems+=("WARNING ${host}:${port} - expires in ${days} day(s)")
       (( worst < 1 )) && worst=1
     else
       log_info "OK       ${host}:${port} - ${days} day(s) left"
     fi
   done
 
+  notify_exit_status "$worst" "TLS certificate problems" "${problems[@]}"
   exit "$worst"
 }
 

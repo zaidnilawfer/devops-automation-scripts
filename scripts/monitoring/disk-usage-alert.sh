@@ -15,10 +15,13 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../lib/common.sh
 source "${SCRIPT_DIR}/../../lib/common.sh"
+# shellcheck source=../../lib/notify.sh
+source "${SCRIPT_DIR}/../../lib/notify.sh"
 
 WARN=80
 CRIT=90
 EXCLUDE='^(tmpfs|devtmpfs|overlay|squashfs)$'
+PROBLEMS=()
 
 usage() {
   sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
@@ -50,9 +53,11 @@ evaluate() {
     is_integer "$pcent" || continue
     if (( pcent >= CRIT )); then
       log_error "CRITICAL ${mount} is ${pcent}% full"
+      PROBLEMS+=("CRITICAL ${mount} is ${pcent}% full")
       worst=2
     elif (( pcent >= WARN )); then
       log_warn "WARNING  ${mount} is ${pcent}% full"
+      PROBLEMS+=("WARNING ${mount} is ${pcent}% full")
       (( worst < 1 )) && worst=1
     fi
   done < <(tail -n +2)
@@ -63,8 +68,9 @@ status=0
 if [[ -n "${DISK_USAGE_INPUT:-}" ]]; then
   evaluate < "$DISK_USAGE_INPUT" || status=$?
 else
-  df -P -T | evaluate || status=$?
+  evaluate < <(df -P -T) || status=$?
 fi
 
 (( status == 0 )) && log_info "All filesystems below ${WARN}%"
+notify_exit_status "$status" "Disk usage above threshold" "${PROBLEMS[@]}"
 exit "$status"

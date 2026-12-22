@@ -16,6 +16,8 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../../lib/common.sh
 source "${SCRIPT_DIR}/../../lib/common.sh"
+# shellcheck source=../../lib/notify.sh
+source "${SCRIPT_DIR}/../../lib/notify.sh"
 
 TIMEOUT=5
 RETRIES=2
@@ -78,17 +80,20 @@ main() {
   parse_args "$@"
 
   local url output failures=0
+  local -a problems=()
   for url in "${URLS[@]}"; do
     if output="$(check_url "$url")"; then
       log_info "UP    ${url} (status=${output%% *}, time=${output##* }s)"
     else
       log_warn "DOWN  ${url} (status=${output%% *}, expected=${EXPECTED_STATUS})"
+      problems+=("DOWN ${url} (status ${output%% *}, expected ${EXPECTED_STATUS})")
       failures=$((failures + 1))
     fi
   done
 
   if (( failures > 0 )); then
     log_error "${failures}/${#URLS[@]} endpoint(s) unhealthy"
+    notify_exit_status 2 "${failures}/${#URLS[@]} endpoint(s) unhealthy" "${problems[@]}"
     exit 1
   fi
   log_info "All ${#URLS[@]} endpoint(s) healthy"
