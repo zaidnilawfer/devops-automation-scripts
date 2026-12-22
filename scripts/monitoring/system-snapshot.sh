@@ -44,16 +44,6 @@ done
 is_integer "$INTERVAL" || die "-i must be a whole number of seconds" 2
 is_integer "$TOP_N" || die "-n must be a whole number" 2
 
-# Escape a string for safe inclusion in JSON.
-json_str() {
-  local s="$1"
-  s="${s//\\/\\\\}"
-  s="${s//\"/\\\"}"
-  s="${s//$'\t'/\\t}"
-  s="${s//$'\n'/ }"
-  printf '"%s"' "$s"
-}
-
 # meminfo_kb <Field> -> value in kB from /proc/meminfo (0 if missing)
 meminfo_kb() {
   awk -v key="$1:" '$1 == key { print $2; found = 1 } END { if (!found) print 0 }' "${PROC}/meminfo"
@@ -93,7 +83,7 @@ top_processes() {
     $first || printf ','
     first=false
     printf '{"pid":%s,"user":%s,"cpu_percent":%s,"mem_percent":%s,"command":%s}' \
-      "$pid" "$(json_str "$user")" "$cpu" "$mem" "$(json_str "$cmd")"
+      "$pid" "$(json_escape "$user")" "$cpu" "$mem" "$(json_escape "$cmd")"
   done < <(ps -eo pid=,user=,pcpu=,pmem=,comm= --sort=-pmem | head -n "$TOP_N")
   printf ']'
 }
@@ -114,7 +104,7 @@ main() {
 
   local json
   json="$(printf '{"hostname":%s,"timestamp":"%s","uptime_seconds":%s,' \
-            "$(json_str "$(hostname)")" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${uptime%.*}")"
+            "$(json_escape "$(hostname)")" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${uptime%.*}")"
   json+="$(printf '"load":{"1m":%s,"5m":%s,"15m":%s},' "$load1" "$load5" "$load15")"
   json+="$(printf '"cpu":{"cores":%s,"usage_percent":%s},' "${cores:-0}" "$(cpu_usage)")"
   json+="$(printf '"memory":{"total_bytes":%s,"available_bytes":%s,"used_bytes":%s,"used_percent":%s},' \

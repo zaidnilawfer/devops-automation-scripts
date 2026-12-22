@@ -33,3 +33,14 @@ require_cmd() {
 is_integer() {
   [[ "$1" =~ ^[0-9]+$ ]]
 }
+
+# json_escape <string> : print the string as a JSON string literal (with quotes).
+json_escape() {
+  local s="$1"
+  s="${s//\\/\\\\}"
+  s="${s//\"/\\\"}"
+  s="${s//$'\n'/\\n}"
+  s="${s//$'\r'/\\r}"
+  s="${s//$'\t'/\\t}"
+  printf '"%s"' "$s"
+}
