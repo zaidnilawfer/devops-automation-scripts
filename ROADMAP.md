@@ -10,7 +10,7 @@ Planned work, roughly in order. Each item ships with tests and docs.
 - [x] Slack/webhook notifier helper used by all monitoring scripts
 
 ## Backup
-- [ ] MySQL/PostgreSQL dump with gzip, retention and checksum
+- [x] MySQL/PostgreSQL dump with gzip, retention and checksum
 - [ ] Directory backup to S3 with timestamped keys and lifecycle-friendly prefixes
 - [ ] Backup restore verification script
 

@@ -16,6 +16,7 @@ is linted with ShellCheck, covered by tests and safe to run from cron or CI.
 | Monitoring | [`disk-usage-alert.sh`](scripts/monitoring/disk-usage-alert.sh) | Warning and critical alerts for filesystem usage |
 | Monitoring | [`ssl-cert-expiry.sh`](scripts/monitoring/ssl-cert-expiry.sh) | Days left on TLS certificates, with warning/critical windows and expired detection |
 | Monitoring | [`system-snapshot.sh`](scripts/monitoring/system-snapshot.sh) | JSON snapshot of load, CPU, memory, swap and top processes |
+| Backup | [`db-backup.sh`](scripts/backup/db-backup.sh) | MySQL/PostgreSQL dump to gzip with SHA-256 checksum, atomic write and retention |
 
 More are on the way. See the [roadmap](ROADMAP.md).
 
@@ -40,6 +41,12 @@ All scripts follow the same rules:
 
 # Alert when disks pass 75% (warning) or 90% (critical)
 ./scripts/monitoring/disk-usage-alert.sh -w 75 -c 90
+
+# Nightly database backup, keeping 14 days (credentials from ~/.my.cnf)
+./scripts/backup/db-backup.sh -e mysql -d ticketing_db -o /var/backups/db -r 14
+
+# Verify a backup later
+cd /var/backups/db && sha256sum -c ticketing_db_mysql_20261227T020000Z.sql.gz.sha256
 
 # JSON snapshot of the host, e.g. for incident notes or a cron history
 ./scripts/monitoring/system-snapshot.sh -n 10 -p
