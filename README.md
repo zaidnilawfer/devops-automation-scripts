@@ -17,6 +17,7 @@ is linted with ShellCheck, covered by tests and safe to run from cron or CI.
 | Monitoring | [`ssl-cert-expiry.sh`](scripts/monitoring/ssl-cert-expiry.sh) | Days left on TLS certificates, with warning/critical windows and expired detection |
 | Monitoring | [`system-snapshot.sh`](scripts/monitoring/system-snapshot.sh) | JSON snapshot of load, CPU, memory, swap and top processes |
 | Backup | [`db-backup.sh`](scripts/backup/db-backup.sh) | MySQL/PostgreSQL dump to gzip with SHA-256 checksum, atomic write and retention |
+| Backup | [`s3-dir-backup.sh`](scripts/backup/s3-dir-backup.sh) | Directory archive to S3 with date-partitioned keys, SSE, checksum and read-back verification |
 
 More are on the way. See the [roadmap](ROADMAP.md).
 
@@ -47,6 +48,13 @@ All scripts follow the same rules:
 
 # Verify a backup later
 cd /var/backups/db && sha256sum -c ticketing_db_mysql_20261227T020000Z.sql.gz.sha256
+
+# Nightly upload of app data to S3, skipping logs and cache (try -d first)
+./scripts/backup/s3-dir-backup.sh -s /srv/ticketing/uploads -b zn-backups -x '*.log' -x cache
+
+# Retention is an S3 lifecycle rule, not the script (30d -> Glacier IR, delete at 1y)
+aws s3api put-bucket-lifecycle-configuration --bucket zn-backups \
+  --lifecycle-configuration file://docs/s3-backup-lifecycle.json
 
 # JSON snapshot of the host, e.g. for incident notes or a cron history
 ./scripts/monitoring/system-snapshot.sh -n 10 -p

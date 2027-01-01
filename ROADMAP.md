@@ -11,7 +11,7 @@ Planned work, roughly in order. Each item ships with tests and docs.
 
 ## Backup
 - [x] MySQL/PostgreSQL dump with gzip, retention and checksum
-- [ ] Directory backup to S3 with timestamped keys and lifecycle-friendly prefixes
+- [x] Directory backup to S3 with timestamped keys and lifecycle-friendly prefixes
 - [ ] Backup restore verification script
 
 ## Security
