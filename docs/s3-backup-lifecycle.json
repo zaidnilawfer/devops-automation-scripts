@@ -1,0 +1,15 @@
+{
+  "Rules": [
+    {
+      "ID": "backups-tiering-and-expiry",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "backups/" },
+      "Transitions": [
+        { "Days": 30, "StorageClass": "GLACIER_IR" }
+      ],
+      "Expiration": { "Days": 365 },
+      "NoncurrentVersionExpiration": { "NoncurrentDays": 30 },
+      "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 2 }
+    }
+  ]
+}
